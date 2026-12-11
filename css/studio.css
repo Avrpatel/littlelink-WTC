@@ -12,11 +12,11 @@
   src:url('../fonts/open-sans-v34-vietnamese_latin-ext_latin_hebrew_greek-ext_greek_cyrillic-ext_cyrillic-700.woff2') format('woff2')}
 
 :root{
-  --ink:#0B0A09;
-  --surface:#15120F;
-  --surface-hi:#1F1A15;
+  --ink:#0A0908;
+  --surface:rgba(32,26,21,.55);
+  --surface-hi:rgba(44,36,28,.72);
   --line:rgba(244,239,233,.10);
-  --line-hi:rgba(244,239,233,.22);
+  --line-hi:rgba(217,160,91,.34);
   --text:#F4EFE9;
   --muted:#A69B8F;
   --faint:#6E655C;
@@ -39,32 +39,70 @@ body{
   -webkit-font-smoothing:antialiased;
   display:flex;
   justify-content:center;
+  align-items:center;            /* centres the column on tall screens */
   overflow-x:hidden;
   position:relative;
-  padding:clamp(30px,8vw,66px) 20px calc(40px + env(safe-area-inset-bottom));
+  padding:clamp(34px,8vw,72px) 20px calc(44px + env(safe-area-inset-bottom));
 }
 
-/* Ambient glow behind the masthead -------------------------------------- */
-.aurora{
-  position:fixed;
-  inset:-24% -24% auto -24%;
-  height:72vh;
-  z-index:0;
-  pointer-events:none;
+/* ==========================================================================
+   Background
+   Four fixed layers: warm field, drifting orbs, faint rings, film grain.
+   A vignette sits on top of all of them to pull the eye to the centre.
+   ========================================================================== */
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+
+.bg-field{
+  position:absolute;inset:0;
   background:
-    radial-gradient(42% 46% at 27% 16%, rgba(217,160,91,.24), transparent 70%),
-    radial-gradient(38% 42% at 76% 6%, rgba(176,116,142,.15), transparent 72%);
-  filter:blur(16px);
-  animation:drift 26s var(--ease) infinite alternate;
+    radial-gradient(128% 86% at 50% -8%,  #241B14 0%, #130F0C 42%, #0A0908 76%),
+    linear-gradient(180deg, #0A0908 0%, #080706 100%);
+}
+
+.bg-orbs{
+  position:absolute;inset:-18%;
+  background:
+    radial-gradient(34% 30% at 24% 16%, rgba(217,160,91,.26), transparent 68%),
+    radial-gradient(30% 28% at 79% 10%, rgba(176,116,142,.17), transparent 70%),
+    radial-gradient(44% 34% at 50% 96%, rgba(217,160,91,.11), transparent 72%);
+  filter:blur(26px);
+  animation:drift 30s var(--ease) infinite alternate;
 }
 @keyframes drift{
-  from{transform:translate3d(-2%,-1%,0) scale(1)}
-  to{transform:translate3d(3%,2%,0) scale(1.08)}
+  from{transform:translate3d(-1.5%,-1%,0) scale(1)}
+  to{transform:translate3d(2.5%,1.5%,0) scale(1.07)}
+}
+
+/* Concentric rings, barely there. Gives the black some structure. */
+.bg-rings{position:absolute;top:0;left:50%;transform:translateX(-50%);width:0;height:0}
+.bg-rings span{
+  position:absolute;top:0;left:0;
+  border-radius:50%;
+  border:1px solid rgba(217,160,91,.075);
+  transform:translate(-50%,-50%);
+}
+.bg-rings span:nth-child(1){width:66vmax;height:66vmax;top:14vmax}
+.bg-rings span:nth-child(2){width:96vmax;height:96vmax;top:14vmax;border-color:rgba(217,160,91,.045)}
+.bg-rings span:nth-child(3){width:128vmax;height:128vmax;top:14vmax;border-color:rgba(217,160,91,.028)}
+
+/* Film grain. The single biggest upgrade from flat black. */
+.bg-grain{
+  position:absolute;inset:0;
+  opacity:.055;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:180px 180px;
+}
+
+.bg-vignette{
+  position:absolute;inset:0;
+  background:radial-gradient(128% 94% at 50% 38%, transparent 38%, rgba(0,0,0,.62) 100%);
 }
 
 .wrap{position:relative;z-index:1;width:100%;max-width:430px}
 
-/* Masthead --------------------------------------------------------------- */
+/* ==========================================================================
+   Masthead
+   ========================================================================== */
 .masthead{text-align:center}
 
 .eyebrow{
@@ -108,7 +146,9 @@ body{
   margin:19px 0 0;padding:7px 15px;
   border:1px solid var(--line);
   border-radius:999px;
-  background:rgba(255,255,255,.02);
+  background:rgba(12,10,9,.45);
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
   font-size:11.5px;
   letter-spacing:.09em;
   text-transform:uppercase;
@@ -125,7 +165,9 @@ body{
   100%{box-shadow:0 0 0 0 rgba(217,160,91,0)}
 }
 
-/* Buttons ---------------------------------------------------------------- */
+/* ==========================================================================
+   Buttons
+   ========================================================================== */
 .links{display:flex;flex-direction:column;gap:11px;margin:34px 0 0}
 
 .btn{
@@ -135,11 +177,18 @@ body{
   border:1px solid var(--line);
   border-radius:var(--radius);
   background:var(--surface);
+  backdrop-filter:blur(14px) saturate(130%);
+  -webkit-backdrop-filter:blur(14px) saturate(130%);
   color:var(--text);
   text-decoration:none;
-  transition:transform .25s var(--ease),border-color .25s var(--ease),background .25s var(--ease);
+  transition:transform .25s var(--ease),border-color .25s var(--ease),background .25s var(--ease),box-shadow .25s var(--ease);
 }
-.btn:hover{transform:translateY(-2px);border-color:var(--line-hi);background:var(--surface-hi)}
+.btn:hover{
+  transform:translateY(-2px);
+  border-color:var(--line-hi);
+  background:var(--surface-hi);
+  box-shadow:0 14px 34px -18px rgba(0,0,0,.9);
+}
 .btn:active{transform:translateY(0)}
 
 .btn .ico{flex:none;width:19px;height:19px;color:var(--accent)}
@@ -154,11 +203,12 @@ body{
   border-color:transparent;
   color:#1A1208;
   background:linear-gradient(135deg,#E8B877 0%,#D9A05B 45%,#C2873F 100%);
-  box-shadow:0 12px 32px -14px rgba(217,160,91,.6);
+  box-shadow:0 14px 38px -14px rgba(217,160,91,.6);
 }
 .btn-primary:hover{
   border-color:transparent;
   background:linear-gradient(135deg,#F0C486 0%,#E0A961 45%,#CB8E42 100%);
+  box-shadow:0 18px 44px -14px rgba(217,160,91,.7);
 }
 .btn-primary .ico{color:#2A1C0B}
 .btn-primary .label{font-weight:700;font-size:15.5px}
@@ -174,7 +224,9 @@ body{
 }
 @keyframes sweep{0%{left:-60%}28%{left:130%}100%{left:130%}}
 
-/* Footer ----------------------------------------------------------------- */
+/* ==========================================================================
+   Footer
+   ========================================================================== */
 .foot{
   margin:30px 0 0;padding-top:22px;
   border-top:1px solid var(--line);
@@ -183,7 +235,29 @@ body{
 .addr{margin:0;font-size:13px;line-height:1.75;color:var(--muted)}
 .fine{margin:14px 0 0;font-size:11px;letter-spacing:.04em;color:var(--faint)}
 
-/* Motion ----------------------------------------------------------------- */
+.tel{
+  display:inline-flex;align-items:center;gap:8px;
+  margin:0 0 15px;
+  padding:9px 17px;
+  border:1px solid var(--line);
+  border-radius:999px;
+  background:var(--surface);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  color:var(--text);
+  text-decoration:none;
+  font-size:15px;
+  font-weight:600;
+  letter-spacing:.02em;
+  transition:border-color .25s var(--ease),background .25s var(--ease),transform .25s var(--ease);
+}
+.tel:hover{border-color:var(--line-hi);background:var(--surface-hi);transform:translateY(-1px)}
+.tel:active{transform:translateY(0)}
+.tel svg{flex:none;width:15px;height:15px;color:var(--accent)}
+
+/* ==========================================================================
+   Motion
+   ========================================================================== */
 .reveal{
   opacity:0;transform:translateY(16px);
   animation:rise .72s var(--ease) forwards;
@@ -198,22 +272,3 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius
   .reveal{opacity:1;transform:none}
   .shine{display:none}
 }
-
-/* Tap to call ------------------------------------------------------------ */
-.tel{
-  display:inline-flex;align-items:center;gap:8px;
-  margin:0 0 15px;
-  padding:9px 17px;
-  border:1px solid var(--line);
-  border-radius:999px;
-  background:rgba(255,255,255,.02);
-  color:var(--text);
-  text-decoration:none;
-  font-size:15px;
-  font-weight:600;
-  letter-spacing:.02em;
-  transition:border-color .25s var(--ease),background .25s var(--ease),transform .25s var(--ease);
-}
-.tel:hover{border-color:var(--line-hi);background:var(--surface-hi);transform:translateY(-1px)}
-.tel:active{transform:translateY(0)}
-.tel svg{flex:none;width:15px;height:15px;color:var(--accent)}
